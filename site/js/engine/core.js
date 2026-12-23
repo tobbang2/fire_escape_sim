@@ -112,16 +112,21 @@ window.Engine = class {
 
   update(dt) {
     this.t += dt;
-    const t = this.t;
+    this.spare = 0;
+    const t = this.t,
+      over = [];
     for (const a of this.anims.slice()) {
       a.t += dt;
       const k = Math.min(1, a.t / a.d);
       a.fn(a.ease ? k * k * (3 - 2 * k) : k);
       if (k >= 1) {
         this.anims.splice(this.anims.indexOf(a), 1);
+        over.push(a.t - a.d);
         a.res();
       }
     }
+    // 끝난 동작이 넘긴 시간은 이어지는 동작이 이어받는다(느린 기기에서 늘어지지 않게)
+    if (over.length) this.spare = Math.min(...over);
     const s = this.stairInfos.find((q) => this.pos[1] > q.z0 && this.pos[1] < q.z1 && this.pos[0] > q.x0),
       sy = s ? Math.min(1, (this.pos[0] - s.x0) / (s.x1 - s.x0)) * s.drop : 0;
     this.eye += (this.eyeTo - this.eye) * Math.min(1, dt * 3);

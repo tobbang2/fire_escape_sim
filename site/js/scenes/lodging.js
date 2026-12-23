@@ -299,11 +299,11 @@
         e.lightOn();
         await e.face([10.2, 0.9, 8.6], 350);
         Sound.play("ok");
-        await e.tween(350);
+        await e.tween(150);
         Scenes.lodging.asleep(e, false);
         run.stand(LODGING.beds);
         await e.face([11.2, 1.15, 8.93], 350);
-        await e.tween(300);
+        await e.tween(100);
       },
       thick() {
         e.zone.home = Math.max(e.zone.home, 0.36);
@@ -347,8 +347,8 @@
         await e.touchHand();
         e.emit.peek = { p: [13.2, 1.1, 4.7], rate: 34, s: 0.5, o: 0.62, wx: 1.5, wz: 0.3, d: [0, 0.35, 0.7] };
         e.zone.home = 0.12;
-        await e.door("front", 0.32);
-        await e.tween(1100);
+        await e.door("front", 0.32, 500);
+        await e.tween(800);
       },
       async shut() {
         Sound.play("door");

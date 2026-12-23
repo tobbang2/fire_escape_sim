@@ -201,7 +201,7 @@
         [x, -0.9, 11.95],
       ];
       await eng.tween(
-        1900,
+        1150,
         (k) => {
           const t = k * 4,
             j = Math.min(3, Math.floor(t)),
@@ -211,24 +211,24 @@
         },
         false,
       );
-      eng.shot([12.98, 1.5, 11.74, 12.55, GY + 1, 14.3], 900);
+      eng.shot([12.98, 1.5, 11.74, 12.55, GY + 1, 14.3], 600);
       await eng.tween(
-        eng.still ? 900 : 2700,
+        eng.still ? 900 : 1300,
         (k) => {
-          p.position.set(x, lerp(-0.9, GY, k), 11.95 + Math.abs(Math.sin(k * PI * 4)) * 0.22 * (1 - k * 0.5));
+          p.position.set(x, lerp(-0.9, GY, k), 11.95 + Math.abs(Math.sin(k * PI * 3)) * 0.22 * (1 - k * 0.5));
         },
         false,
       );
       const e = i ? [12.75, 13.9] : [11.95, 13.7];
       u.land = 2;
       u.belt.visible = u.s3.visible = false;
-      await eng.tween(650, (k) => {
+      await eng.tween(400, (k) => {
         p.position.set(lerp(x, e[0], k), GY, lerp(11.95, e[1], k));
         p.rotation.y = lerp(PI, 0.15, k);
       });
       u.reg.position.set(x, GY + 0.1, 12.2);
       u.rope(true);
-      await eng.tween(250);
+      await eng.tween(120);
     }
     const face = () => {
       const [x, z] = eng.pos,
@@ -325,7 +325,7 @@
           at: [12.6, 1.45, 11.35],
           async tap() {
             crew[0].on = true;
-            await eng.door("win", 1, 1000);
+            await eng.door("win", 1, 800);
           },
         },
         adult: {
@@ -349,7 +349,7 @@
           },
           async tap(i) {
             const u = crew[1];
-            await eng.tween(340, (k) => {
+            await eng.tween(260, (k) => {
               u.rz = 0.29 - (i + k) * 0.028;
               u.size(0.2 - (i + k) * 0.011);
             });
@@ -373,12 +373,12 @@
           async tap() {
             const b = boxes[2];
             boxes[0].lid.rotation.y = boxes[1].lid.rotation.y = -1.9;
-            await eng.tween(550, (k) => (b.lid.rotation.y = -k * 1.9));
+            await eng.tween(400, (k) => (b.lid.rotation.y = -k * 1.9));
             st = 1;
             const p = V(10.62, 0.4, 10.85);
             await Promise.all([
-              eng.shot([12.3, 1.55, 9.75, 12.7, 1.35, 10.8], 1100),
-              eng.tween(1100, (k) => {
+              eng.shot([12.3, 1.55, 9.75, 12.7, 1.35, 10.8], 800),
+              eng.tween(800, (k) => {
                 me.reg.position.lerpVectors(p, REST, k);
                 me.reg.position.y += Math.sin(k * PI) * 0.16;
                 me.hook.position.set(me.reg.position.x + 0.13 * k, me.reg.position.y + 0.17, me.reg.position.z);
@@ -392,7 +392,7 @@
           async tap() {
             const p = me.hook.position.clone(),
               t = V(A.x + 0.016, A.y - 0.085, A.z);
-            await eng.tween(950, (k) => {
+            await eng.tween(700, (k) => {
               me.hook.position.lerpVectors(p, t, k);
               me.hook.position.y += Math.sin(k * PI) * 0.06;
               me.hook.position.z -= Math.sin(k * PI) * 0.05;
@@ -404,13 +404,13 @@
           cam: [13.12, 1.55, 10.72, 13.5, 1.46, 11.3],
           at: () => [me.hook.position.x + 0.03, me.hook.position.y - 0.012, me.hook.position.z],
           async tap(i) {
-            await eng.tween(400, (k) => {
+            await eng.tween(300, (k) => {
               me.scr.rotation.y = (i + k) * PI * 1.3;
               me.scr.position.y = -0.012 + (i + k) * 0.007;
             });
             if (i === 2) {
               const y = me.hook.position.y;
-              await eng.tween(420, (k) => (me.hook.position.y = y - Math.abs(Math.sin(k * PI * 2)) * 0.012));
+              await eng.tween(350, (k) => (me.hook.position.y = y - Math.abs(Math.sin(k * PI * 2)) * 0.012));
             }
           },
         },
@@ -434,7 +434,7 @@
           },
           async tap(i) {
             const a = me.rz;
-            await eng.tween(340, (k) => {
+            await eng.tween(260, (k) => {
               me.rz = lerp(a, 0.29 - (i + 1) * 0.027, k);
               me.size(0.21 - (i + k) * 0.007);
             });
@@ -454,14 +454,14 @@
             });
             eng.shot([12.66, 1.55, 11.72, 12.9, GY, 13.6], 600);
             await eng.tween(
-              Math.sqrt(H / 4.2) * 1000,
+              Math.sqrt(H / 5.2) * 1000,
               (k) => {
                 me.reel.position.set(12.95, q.y - H * k * k, 11.9 + k * 0.4);
                 me.reel.rotation.z = k * 22;
               },
               false,
             );
-            await eng.tween(350);
+            await eng.tween(200);
           },
         },
         out: {
@@ -487,11 +487,11 @@
         down: {
           cam: out,
           at: () => [12.78, eng.eye - 0.1, 11.5],
-          async tap(i) {
+          async tap(i, n) {
             const y0 = i ? eng.eye : out[1],
               end = GY + 1.5,
-              y1 = lerp(out[1], end, (i + 1) / 5),
-              T = 900 + Math.min(1500, (y0 - y1) * 260),
+              y1 = lerp(out[1], end, (i + 1) / n),
+              T = 1200,
               L = [-0.03, 0.05];
             await eng.tween(
               T,
@@ -509,13 +509,12 @@
               },
               false,
             );
-            if (i === 4) {
+            if (i === n - 1) {
               hands.forEach((h) => eng.vm.remove(h));
-              await eng.tween(350, (k) => (eng.eye = eng.eyeTo = end - Math.sin(k * PI) * 0.12));
-              await eng.tween(200);
+              await eng.tween(300, (k) => (eng.eye = eng.eyeTo = end - Math.sin(k * PI) * 0.12));
               me.done = true;
               eng.people.forEach((p) => (p.rotation.y = PI + 0.1));
-              await eng.shot([12.78, end, 12.35, 12.4, end - 0.3, 13.9], 1200);
+              await eng.shot([12.78, end, 12.35, 12.4, end - 0.3, 13.9], 900);
             }
           },
         },

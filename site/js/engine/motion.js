@@ -1,7 +1,7 @@
 /* 움직임: 이동, 시선, 문 열기, 장비 사용 장면의 카메라, 손 */
 Object.assign(Engine.prototype, {
   tween(ms, fn = () => {}, ease = true) {
-    return new Promise((res) => this.anims.push({ t: 0, d: ms / 1000, fn, res, ease }));
+    return new Promise((res) => this.anims.push({ t: this.spare || 0, d: ms / 1000, fn, res, ease }));
   },
 
   door(id, open, ms = 620) {
@@ -81,7 +81,7 @@ Object.assign(Engine.prototype, {
         dy = Math.atan2(-(x - a), -(z - b)),
         turn = Math.atan2(Math.sin(dy - y0), Math.cos(dy - y0)),
         p0 = this.pitch,
-        dur = Math.max(320, (len / 2.5) * 1000),
+        dur = Math.max(260, (len / 3) * 1000),
         tk = Math.min(1, 420 / dur);
       await this.tween(
         dur,
@@ -100,7 +100,7 @@ Object.assign(Engine.prototype, {
   },
 
   // 손이 화면 아래에서 나와 닿았다가 돌아간다
-  async touchHand(ms = 520) {
+  async touchHand(ms = 380) {
     const h = Shape.hand(0.12, 1);
     h.rotation.set(1.15, 0.12, 0.1);
     this.vm.add(h);

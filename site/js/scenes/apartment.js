@@ -116,8 +116,8 @@ Scenes.apartment = {
       await e.touchHand();
       e.emit.peek = { p: [11.5, 1.1, 3.8], rate: 34, s: 0.5, o: 0.62, wz: 1.5, wx: 0.3, d: [-0.7, 0.35, 0] };
       e.zone.home = 0.15;
-      await e.door("front", 0.3);
-      await e.tween(1100);
+      await e.door("front", 0.3, 500);
+      await e.tween(800);
     },
     async hot() {
       const h = e.halo(11.0, 1.15, 3.5, 1.7, 0xff5a1a, 0);
