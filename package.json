@@ -1,0 +1,22 @@
+{
+  "name": "fire-escape-sim",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "description": "화재 대피 체험 (아파트, 숙박시설) 모바일 웹 3D 시뮬레이터",
+  "scripts": {
+    "setup": "npm install && npx playwright install chromium",
+    "serve": "node tests/serve.mjs",
+    "check": "node tests/check.mjs",
+    "play": "node tests/play.mjs",
+    "test": "node tests/check.mjs && node tests/play.mjs",
+    "format": "prettier --write \"site/{js,data,css}/**/*.{js,css}\" --print-width 120 --log-level warn",
+    "build:three": "esbuild tools/three/entry.js --bundle --minify --format=iife --global-name=THREE --outfile=site/lib/three.iife.min.js --legal-comments=inline"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright": "^1.49.0",
+    "prettier": "^3.4.0",
+    "three": "0.170.0"
+  }
+}

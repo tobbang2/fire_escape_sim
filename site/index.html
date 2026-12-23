@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>화재 대피 체험</title>
+    <meta
+      name="claude:search"
+      content="Korean mobile 3D first-person simulator for apartment fire evacuation training. The visitor picks where the fire is, the floor and the escape facility, walks through a softly lit low-poly apartment at sunset, or a hotel room shared by a family of three, operates a fire extinguisher, descending life line, breakable partition or escape hatch step by step by touch, and ends on a result card with a home checklist."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#4a3a5c" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <section id="setup">
+      <div class="hero">
+        <div>
+          <h1 id="hT">우리 집에 불이 났다면?</h1>
+          <p id="hS">직접 판단하고, 피난기구까지 손으로 써 보세요</p>
+        </div>
+        <svg id="tower" viewBox="0 0 380 280" role="img" aria-label="선택한 우리 집 층과 불이 난 층을 보여주는 아파트 그림"></svg>
+      </div>
+      <main>
+        <div id="modes"><button type="button" id="mode-home">우리 집</button><button type="button" id="mode-lodging">숙박시설</button></div>
+        <div id="setHome">
+          <fieldset>
+            <legend>불이 난 곳</legend>
+            <div class="grid" id="locs"></div>
+          </fieldset>
+          <fieldset>
+            <legend>우리 집 층수</legend>
+            <div class="grid" id="floors"></div>
+          </fieldset>
+          <fieldset>
+            <legend>우리 집 피난시설</legend>
+            <div class="grid" id="facs"></div>
+          </fieldset>
+        </div>
+        <div id="setStay" hidden>
+          <ul id="plan3">
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13M15.500 15.500 21 21" /></svg>
+              <div><b>입실하면 찾기</b>비상구와 간이완강기가 어디 있는지 봅니다</div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M12 21V11M12 11 5 4M12 11l7-7M5 8.500V4h4.500M19 8.500V4h-4.500" /></svg>
+              <div><b>불이 나면 판단하기</b>계단으로 갈지, 객실에서 기다릴지 정합니다</div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3v6M9.500 9h5v5h-5zM12 14v2M6.500 18.500a5.500 2.300 0 1 0 11 0 5.500 2.300 0 1 0-11 0" />
+              </svg>
+              <div><b>길이 막히면 사용하기</b>간이완강기를 걸고, 차고, 던지고, 내려갑니다</div>
+            </li>
+          </ul>
+          <p id="who">어른 2명과 초등학생 1명이 함께 묵습니다. 상황은 매번 다르게 시작합니다.</p>
+        </div>
+        <div class="opt">
+          <label><input type="checkbox" id="snd" />경보음·효과음 켜기</label
+          ><label><input type="checkbox" id="calm" />어지러움 줄이기</label>
+        </div>
+      </main>
+      <div class="dock">
+        <button class="big" id="go" type="button">체험 시작</button>
+        <p>교육용 가상 체험입니다. 실제 화재는 119에 신고하세요.</p>
+      </div>
+    </section>
+
+    <section id="play" hidden>
+      <canvas id="gl" aria-label="아파트 내부 3D 화면"></canvas>
+      <div id="vig"></div>
+      <div id="marks"></div>
+      <div id="hud">
+        <div><span id="where"></span><button id="mute" type="button">소리 켜기</button><button id="quit" type="button">나가기</button></div>
+        <div id="bar" aria-hidden="true"></div>
+      </div>
+      <div id="card">
+        <p id="step"></p>
+        <p id="say" aria-live="polite"></p>
+        <div id="dots" hidden aria-hidden="true"></div>
+        <div id="hint">
+          <button id="tl" type="button" aria-label="왼쪽 보기">
+            <svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" /></svg></button
+          ><span>화면을 밀어 둘러보고<br />표시를 누르면 이동합니다</span
+          ><button id="tr" type="button" aria-label="오른쪽 보기">
+            <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div id="quiz"></div>
+      </div>
+      <div id="fade"></div>
+      <div id="title" hidden><b id="tA"></b><span id="tB"></span></div>
+      <div id="sheet" role="dialog" aria-labelledby="sT" hidden>
+        <h2 id="sT"></h2>
+        <div id="sI" hidden></div>
+        <p id="sP"></p>
+        <button id="sB" type="button"></button>
+      </div>
+      <p id="nogl" hidden>이 기기의 브라우저가 3D 화면을 지원하지 않습니다. Safari나 Chrome 최신 버전으로 다시 열어 주세요.</p>
+    </section>
+
+    <section id="result" hidden>
+      <div id="shot">
+        <div class="in top">
+          <div>
+            <h1 id="rT"></h1>
+            <p id="rS"></p>
+          </div>
+          <p class="score"><span id="rN"></span>한 번에</p>
+        </div>
+      </div>
+      <div class="in">
+        <p id="rK"></p>
+        <p id="rR"></p>
+        <p id="rC"></p>
+        <ul id="rL"></ul>
+        <h2 id="hC">우리 집 피난시설 체크리스트</h2>
+        <div id="rH"></div>
+        <div id="rX" hidden>
+          <p>25kg보다 가벼운 아이는 내려가는 방법이 다릅니다. 입실할 때 직원이나 소방서에 미리 물어보세요.</p>
+          <details>
+            <summary>완강기와 간이완강기는 무엇이 다른가요?</summary>
+            <p><b>완강기</b> 조속기가 위에 남아 여러 명이 번갈아 씁니다. 한 번에 한 명씩 탑니다.</p>
+            <p><b>간이완강기</b> 조속기가 사람과 함께 내려옵니다. 한 명이 한 번만 쓰는 1회용이라 사람 수만큼 필요합니다.</p>
+          </details>
+        </div>
+        <p class="src" id="src"></p>
+      </div>
+      <div class="next">
+        <div class="in">
+          <h2 id="mT"></h2>
+          <div id="more"></div>
+          <button class="big" id="again" type="button">처음부터 다시 체험하기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 불러오는 순서를 지켜야 한다: 데이터 → 도구 → 엔진 → 장비 → 장면 → main -->
+    <script src="lib/three.iife.min.js"></script>
+    <script src="data/plan-3bay.js"></script>
+    <script src="data/scenarios.js"></script>
+    <script src="data/plan-hotel.js"></script>
+    <script src="data/lodging.js"></script>
+    <script src="js/plan.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/geometry.js"></script>
+    <script src="js/engine/core.js"></script>
+    <script src="js/engine/build.js"></script>
+    <script src="js/engine/furniture.js"></script>
+    <script src="js/engine/light.js"></script>
+    <script src="js/engine/effects.js"></script>
+    <script src="js/engine/motion.js"></script>
+    <script src="js/rigs/tools.js"></script>
+    <script src="js/rigs/extinguisher.js"></script>
+    <script src="js/rigs/shelter.js"></script>
+    <script src="js/rigs/none.js"></script>
+    <script src="js/rigs/partition.js"></script>
+    <script src="js/rigs/hatch.js"></script>
+    <script src="js/rigs/descender.js"></script>
+    <script src="js/rigs/simple.js"></script>
+    <script src="js/scenes/apartment.js"></script>
+    <script src="js/scenes/lodging.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
