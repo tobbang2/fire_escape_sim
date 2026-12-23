@@ -283,11 +283,11 @@
         down: {
           cam: out,
           at: () => [px, eng.eye - 0.32, 9.5],
-          async tap(i) {
+          async tap(i, n) {
             const y0 = i ? eng.eye : out[1],
               end = ground - 0.25 + 1.5,
-              y1 = lerp(out[1], end, (i + 1) / 5),
-              T = 900 + Math.min(1500, (y0 - y1) * 260),
+              y1 = lerp(out[1], end, (i + 1) / n),
+              T = 1200,
               h = hands[1];
             await eng.tween(
               T,
@@ -302,14 +302,13 @@
               },
               false,
             );
-            if (i === 4) {
+            if (i === n - 1) {
               hands.forEach((x) => eng.vm.remove(x));
-              await eng.tween(350, (k) => (eng.eye = eng.eyeTo = end - Math.sin(k * PI) * 0.12));
-              await eng.tween(250);
+              await eng.tween(300, (k) => (eng.eye = eng.eyeTo = end - Math.sin(k * PI) * 0.12));
               st = 0;
               dr.rotation.y = 0;
               torso.visible = false;
-              await eng.shot([px, end, 10.9, 11.5, end + 0.2, 26], 1100);
+              await eng.shot([px, end, 10.9, 11.5, end + 0.2, 26], 900);
             }
           },
         },

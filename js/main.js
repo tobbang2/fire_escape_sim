@@ -441,7 +441,7 @@
     if (s.node && s.node !== eng.at) await eng.walk(s.node);
     if (my !== token) return;
     if (s.enter) await FX[s.enter]();
-    if (s.look) await eng.face(s.look, 480);
+    if (s.look) await eng.face(s.look, 380);
     if (my !== token) return;
     run.cur = run.cur && run.cur.id === s.id ? run.cur : { id: s.id, title: s.title, tries: 0 };
     if (s.proc) return proc(s, my);
@@ -537,7 +537,7 @@
       $("say").textContent = p.d;
       $("dots").replaceChildren(...s.proc.map((_, j) => el("i", j < i ? "d" : j === i ? "c" : "")));
       under();
-      await eng.shot(typeof act.cam === "function" ? act.cam() : act.cam, 760);
+      await eng.shot(typeof act.cam === "function" ? act.cam() : act.cam, 520);
       if (my !== token) return;
       await new Promise((res) => {
         const b = el("button", "act" + (p.hold ? " hold" : ""));
@@ -562,7 +562,7 @@
           q.busy = true;
           b.classList.add("press");
           Sound.play(p.act === "kick" ? "kick" : p.act === "close" || p.act === "clear" ? "door" : "step");
-          await act.tap(q.n);
+          await act.tap(q.n, p.taps || 1);
           if (my !== token) return res();
           q.n++;
           b.classList.remove("press");
@@ -598,7 +598,7 @@
       });
       if (my !== token) return;
       Sound.play("ok");
-      await eng.tween(320);
+      await eng.tween(160);
       if (my !== token) return;
     }
     sheet({ ok: true, why: s.end }, my);
@@ -771,7 +771,7 @@
     const d = now - last;
     last = now;
     eng.pace(d);
-    tick(Math.min(0.06, d / 1000 || 0.016));
+    tick(Math.min(0.25, d / 1000 || 0.016)); // 실제 흐른 시간만큼 진행한다. 0.25초 넘게 멈췄을 때만 끊어 준다
   } // 최대 약 30fps로 발열을 줄인다
   function hold(dt) {
     if (!P || !P.on || P.busy) return;
