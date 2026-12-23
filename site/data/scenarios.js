@@ -552,7 +552,7 @@ window.SCENARIOS = (() => {
         },
       ];
     const head = [
-      alert(place + " 다른 집에서 불이 났고, 우리 집에도 연기가 들어옵니다. 가장 먼저 할 일은?", [bag, early]),
+      alert(place + "에 불이 났고 우리 집에 연기가 들어옵니다. 먼저 할 일은?", [bag, early]),
       {
         id: "route",
         title: "현관 쪽 상황 살피러 가기",
