@@ -130,7 +130,7 @@
       s += `<circle cx="${fx + a}" cy="${fy + b}" r="${r}" opacity="${o}"/>`;
     s += `</g><g transform="translate(${fx} ${fy + h - 1})"><path d="M-10 0C-14-8-6-11-6-20C0-16 1-11 3-8C5-11 4-14 4-16C11-9 13-3 9 0Z" fill="#e2401f"/><path d="M-5.500 0C-7-5-2-7-1.500-12C3-8 6-3 4 0Z" fill="#ffc94a"/></g>`;
     const tag = (ty, k, t) =>
-      `<path d="M${x + w + 24} ${ty + 4}h9" stroke="${k}" stroke-width="1.600"/><rect x="${x + w + 31}" y="${ty - 7}" width="${t.length * 8.4 + 14}" height="22" rx="11" fill="${k}"/><text x="${x + w + 38 + t.length * 4.2}" y="${ty + 8.4}" fill="#fff" text-anchor="middle" font-weight="800" font-size="12">${t}</text>`;
+      `<path d="M${x + w + 3} ${ty + 4}h9" stroke="${k}" stroke-width="1.600"/><rect x="${x + w + 10}" y="${ty - 7}" width="${t.length * 8.4 + 14}" height="22" rx="11" fill="${k}"/><text x="${x + w + 17 + t.length * 4.2}" y="${ty + 8.4}" fill="#fff" text-anchor="middle" font-weight="800" font-size="12">${t}</text>`;
     s += L
       ? tag(hy, "#2b211f", "703호 7층")
       : tag(hy, "#2b211f", `우리 집 ${home}층`) + (pick.loc === "home" ? "" : tag(fy, "#c9301c", `불 ${fire}층`));
