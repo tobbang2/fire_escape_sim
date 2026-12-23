@@ -325,6 +325,7 @@
     $("title").hidden = true;
   }
   function clear() {
+    $("play").classList.remove("pick");
     marks.forEach((m) => m.b.remove());
     marks = [];
     feet.forEach((f) => {
@@ -476,12 +477,20 @@
           else choose(o);
         };
         $("marks").append(b);
+        fit(b.lastChild);
         marks.push({ b, o, off: false });
         footprints(o);
       }
+    $("play").classList.toggle("pick", !!s.opts); // 고르는 동안만 장면을 어둡게
     busy = false;
     under();
     place();
+  }
+  /* 두 줄이 된 글의 오른쪽 빈자리를 없애 표시가 장면을 덜 가리게 한다 */
+  function fit(span) {
+    const r = document.createRange();
+    r.selectNodeContents(span);
+    span.style.width = Math.ceil(r.getBoundingClientRect().width) + 1 + "px";
   }
   function order(s, my) {
     let n = 0;
@@ -729,31 +738,28 @@
         on.push(m);
       }
     }
+    /* 원하는 높이에서 가장 가까운 빈자리에 놓는다 */
+    const all = [],
+      hit = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 6 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 7,
+      put = (m) => {
+        const near = all.filter((o) => Math.abs(o.x - m.x) < (o.w + m.w) / 2 + 6),
+          y = m.y;
+        const free = [y, ...near.flatMap((o) => [-1, 1].map((d) => o.y + d * ((o.h + m.h) / 2 + 8)))]
+          .filter((v) => v >= top + m.h / 2 && v <= bot - m.h / 2 && !near.some((o) => hit(o, { ...m, y: v })))
+          .sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
+        if (free.length) m.y = free[0];
+        all.push(m);
+      };
     for (const [l, left] of [
       [L, true],
       [R, false],
-    ]) {
-      let y = top + (bot - top) * 0.1;
+    ])
       for (const m of l) {
         m.x = left ? m.w / 2 + 8 : W - m.w / 2 - 8;
-        m.y = y + m.h / 2;
-        y += m.h + 8;
+        m.y = top + (bot - top) * 0.06 + m.h / 2;
+        put(m);
       }
-    }
-    const all = [...L, ...R],
-      hit = (a, b) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 4 && Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 6;
-    on.sort((a, b) => a.y - b.y);
-    for (const m of on) {
-      let g = 0,
-        c;
-      while ((c = all.find((o) => hit(o, m))) && g++ < 8) m.y = c.y + (c.h + m.h) / 2 + 7;
-      if (m.y > bot - m.h / 2) {
-        m.y = bot - m.h / 2;
-        g = 0;
-        while ((c = all.find((o) => hit(o, m))) && g++ < 8) m.y = c.y - (c.h + m.h) / 2 - 7;
-      }
-      all.push(m);
-    }
+    on.sort((a, b) => a.y - b.y).forEach(put);
     for (const m of all)
       m.b.style.transform = `translate(${Math.round(m.x - m.w / 2)}px,${Math.round(m.y - m.h / 2)}px)`;
   }

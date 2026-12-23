@@ -121,7 +121,7 @@ button {
   left: max(20px, calc(50% - 258px));
   top: calc(22px + env(safe-area-inset-top));
   color: #fff;
-  width: 172px;
+  width: 196px;
 }
 h1 {
   white-space: pre-line;
@@ -131,8 +131,9 @@ h1 {
   text-shadow: 0 2px 14px rgba(60, 20, 40, 0.35);
 }
 .hero p {
+  letter-spacing: -0.045em;
   margin-top: 10px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   text-shadow: 0 1px 8px rgba(60, 20, 40, 0.5);
 }
@@ -201,7 +202,7 @@ legend {
   letter-spacing: -0.03em;
 }
 .card span {
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--soft);
 }
 .card[aria-pressed="true"] {
@@ -230,7 +231,7 @@ legend {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font-size: 15.5px;
+  font-size: 16px;
 }
 input[type="checkbox"] {
   width: 22px;
@@ -251,7 +252,9 @@ input[type="checkbox"] {
   margin-inline: auto;
 }
 .dock p {
-  font-size: 13.5px;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  font-size: 16px;
   color: var(--soft);
   text-align: center;
   margin-top: 8px;
@@ -294,7 +297,7 @@ input[type="checkbox"] {
   box-shadow:
     0 0 0 1px var(--line),
     0 3px 10px -6px rgba(90, 50, 20, 0.35);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--soft);
 }
@@ -316,7 +319,7 @@ input[type="checkbox"] {
 }
 #who {
   margin: 13px 2px;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -346,6 +349,18 @@ input[type="checkbox"] {
   background:
     radial-gradient(120% 85% at 50% 42%, transparent 55%, rgba(40, 16, 14, 0.42)),
     linear-gradient(rgba(35, 18, 20, 0.42), transparent 17%);
+}
+/* 고르는 동안만 3D 장면을 살짝 어둡게 */
+#dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#play.pick #dim {
+  opacity: 0.13;
 }
 #hud {
   position: absolute;
@@ -423,7 +438,7 @@ input[type="checkbox"] {
   border-radius: 22px;
   background: rgba(43, 30, 30, 0.62);
   color: #fff;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
@@ -449,6 +464,7 @@ input[type="checkbox"] {
   pointer-events: none;
   overflow: hidden;
 }
+/* 선택지: 화면 안(점)과 화면 밖(.L .R, 화살표)이 같은 모양이다. 정답만 달라 보이게 하지 않는다 */
 .mark {
   position: absolute;
   left: 0;
@@ -459,66 +475,60 @@ input[type="checkbox"] {
   align-items: center;
   gap: 9px;
   max-width: 216px;
-  min-height: 48px;
-  padding: 8px 17px 8px 10px;
-  border-radius: 26px;
-  background: rgba(255, 253, 249, 0.96);
-  font-size: 16px;
+  min-height: 54px;
+  padding: 7px 15px 7px 9px;
+  border: 2.5px solid var(--ink);
+  border-radius: 28px;
+  background: #fff;
+  color: #1c1412;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.24;
+  line-height: 1.2;
   text-align: left;
-  box-shadow: 0 8px 22px -6px rgba(30, 10, 5, 0.55);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+.mark span {
+  text-wrap: balance;
 }
 .mark i {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--exit) 0 34%, #c5eed9 38%);
-  animation: pl 1.9s infinite;
+  background: #00643c;
+  display: grid;
+  place-items: center;
+  animation: pl 3s ease-out infinite; /* 0.35Hz보다 빠르게 하지 않는다 */
+}
+.mark i::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+}
+.mark.L i::before,
+.mark.R i::before {
+  border-radius: 0;
+  background: none;
+  border: solid #fff;
+  border-width: 3.5px 0 0 3.5px;
+  transform: translateX(2px) rotate(-45deg);
+}
+.mark.R i::before {
+  transform: translateX(-2px) rotate(135deg);
 }
 @keyframes pl {
   0% {
-    box-shadow: 0 0 0 0 rgba(0, 150, 90, 0.5);
+    box-shadow: 0 0 0 0 rgba(0, 100, 60, 0.45);
   }
-  80%,
+  70%,
   100% {
-    box-shadow: 0 0 0 11px rgba(0, 150, 90, 0);
+    box-shadow: 0 0 0 9px rgba(0, 100, 60, 0);
   }
 }
 .mark:active {
   background: #dff5e9;
-}
-.mark.L,
-.mark.R {
-  max-width: 152px;
-  background: rgba(43, 30, 30, 0.74);
-  color: #fff;
-  font-size: 15px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-}
-.mark.L {
-  padding: 8px 15px 8px 11px;
-}
-.mark.R {
-  flex-direction: row-reverse;
-  padding: 8px 11px 8px 15px;
-}
-.mark.L i,
-.mark.R i {
-  animation: none;
-  border-radius: 0;
-  background: none;
-  width: 9px;
-  height: 9px;
-  border: solid #fff;
-  border-width: 2.5px 0 0 2.5px;
-  transform: rotate(-45deg);
-  margin: 0 1px 0 4px;
-}
-.mark.R i {
-  transform: rotate(135deg);
-  margin: 0 4px 0 1px;
 }
 .act {
   position: absolute;
@@ -560,7 +570,7 @@ input[type="checkbox"] {
   margin-top: 5px;
   background: var(--exit);
   font-weight: 800;
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.2;
   padding: 9px 17px;
   border-radius: 21px;
@@ -568,7 +578,7 @@ input[type="checkbox"] {
 }
 .act small {
   margin-top: 5px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
   background: rgba(43, 30, 30, 0.74);
@@ -586,20 +596,21 @@ input[type="checkbox"] {
   box-shadow: 0 -10px 34px rgba(40, 15, 10, 0.3);
 }
 #step {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--red);
   line-height: 1.3;
 }
 #say {
-  font-size: 19px;
+  text-wrap: balance;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1.38;
   margin-top: 2px;
   letter-spacing: -0.025em;
 }
 #card.proc #say {
-  font-size: 17.5px;
+  font-size: 19px;
   font-weight: 500;
   min-height: 3.1em;
   margin-top: 4px;
@@ -632,7 +643,7 @@ input[type="checkbox"] {
   gap: 10px;
   align-items: center;
   margin-top: 11px;
-  font-size: 14.5px;
+  font-size: 16px;
   color: var(--soft);
   text-align: center;
   line-height: 1.4;
@@ -655,6 +666,7 @@ input[type="checkbox"] {
   pointer-events: none;
 }
 .answer {
+  text-wrap: balance;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -668,7 +680,7 @@ input[type="checkbox"] {
     0 0 0 1.5px #dbc5ac,
     0 4px 12px -8px rgba(90, 50, 20, 0.5);
   font-weight: 800;
-  font-size: 16.5px;
+  font-size: 18px;
   text-align: left;
   line-height: 1.35;
 }
@@ -689,7 +701,7 @@ input[type="checkbox"] {
   display: grid;
   place-items: center;
   font-style: normal;
-  font-size: 15px;
+  font-size: 16px;
 }
 .ord.done {
   background: #e2f5ea;
@@ -742,7 +754,7 @@ input[type="checkbox"] {
 }
 #sheet p {
   margin: 8px 0 17px;
-  font-size: 17.5px;
+  font-size: 19px;
   line-height: 1.55;
 }
 #sheet button {
@@ -803,7 +815,7 @@ input[type="checkbox"] {
   text-shadow: none;
 }
 #rS {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   margin-top: 6px;
 }
@@ -816,7 +828,7 @@ input[type="checkbox"] {
   display: grid;
   place-content: center;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -832,13 +844,13 @@ input[type="checkbox"] {
   line-height: 1.35;
 }
 #rR {
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.45;
   color: var(--exit);
   font-weight: 800;
 }
 #rC {
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--soft);
 }
 #rL {
@@ -854,7 +866,7 @@ input[type="checkbox"] {
   justify-content: space-between;
   gap: 10px;
   padding: 5px 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.35;
 }
 #rL li + li {
@@ -863,7 +875,7 @@ input[type="checkbox"] {
 #rL b {
   color: var(--exit);
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 16px;
 }
 #rL .re b {
   color: var(--red);
@@ -876,7 +888,7 @@ input[type="checkbox"] {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.35;
   padding: 5px 0;
   min-height: 38px;
@@ -887,7 +899,7 @@ details {
   border-radius: 14px;
   padding: 11px 14px;
   margin-top: 9px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
 }
 summary {
@@ -903,7 +915,7 @@ details b {
   margin-right: 4px;
 }
 .src {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--soft);
   line-height: 1.45;
   margin-top: 5px;
@@ -924,7 +936,7 @@ details b {
   padding: 9px;
   min-height: 62px;
   line-height: 1.3;
-  font-size: 15px;
+  font-size: 16px;
 }
 #more button:last-child:nth-child(odd) {
   grid-column: 1/-1;
@@ -932,7 +944,7 @@ details b {
 #more span {
   color: var(--red);
   font-weight: 800;
-  font-size: 13.5px;
+  font-size: 16px;
   display: block;
 }
 #more .seen {
