@@ -32,7 +32,7 @@
 ## 구조
 | 하려는 일 | 읽을 파일 |
 |---|---|
-| 문구, 정답, 설명 | `site/data/scenarios.js`(아파트), `site/data/lodging.js`(숙박) |
+| 문구, 정답, 설명 | `site/data/scenarios.js`(아파트), `site/data/lodging.js`(숙박), `site/data/parking.js`(지하주차장) |
 | 평면, 가구 위치, 이동 지점 | `site/data/plan-*.js`, 형식은 `docs/data-format.md` |
 | 시설별 소품, 불, 연기, 연출 | `site/js/scenes/<테마>.js` |
 | 장비 모형과 손동작 | `site/js/rigs/<장비>.js`, 공용 도구 `rigs/tools.js` |
@@ -45,7 +45,7 @@
 | 화면 흐름(설정 → 체험 → 결과) | `site/js/main.js` |
 | 화면 디자인 | `site/css/app.css`, `site/index.html` |
 
-필요한 파일만 연다. `main.js`는 961줄이니 검색해서 해당 부분만 읽는다.
+필요한 파일만 연다. `main.js`는 약 1060줄이니 검색해서 해당 부분만 읽는다.
 
 ## 명령
 - `npm run check`: 경로, 정답, 장비 동작 검사(1초 안팎). 데이터나 코드를 고칠 때마다.

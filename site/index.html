@@ -22,7 +22,7 @@
         <svg id="tower" viewBox="0 0 380 280" role="img" aria-label="선택한 우리 집 층과 불이 난 층을 보여주는 아파트 그림"></svg>
       </div>
       <main>
-        <div id="modes"><button type="button" id="mode-home">우리 집</button><button type="button" id="mode-lodging">숙박시설</button></div>
+        <div id="modes"><button type="button" id="mode-home">우리 집</button><button type="button" id="mode-lodging">숙박시설</button><button type="button" id="mode-parking">지하주차장</button></div>
         <div id="setHome">
           <fieldset>
             <legend>불이 난 곳</legend>
@@ -55,6 +55,23 @@
             </li>
           </ul>
           <p class="who">어른 2명과 초등학생 1명이 함께 묵습니다. 상황은 매번 다르게 시작합니다.</p>
+        </div>
+        <div id="setPark" hidden>
+          <ul class="plan3">
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 4V5L8 9zM17.500 9a4 4 0 0 1 0 6" /></svg>
+              <div><b>알리고 신고하기</b>지하 몇 층, 어느 기둥 옆인지 119에 말합니다</div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M3 15v-3l2.500-5h10l3 5 2.500 1v2.500H3zM7 18.500v.1M17 18.500v.1M4 3l16 18" /></svg>
+              <div><b>차는 두고 나오기</b>차를 빼러 가지 않습니다</div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24"><path d="M3 20h5v-4h4v-4h4V8h5M14 4h6v6" /></svg>
+              <div><b>연기 없는 계단 고르기</b>방화문을 닫고 지상까지 올라갑니다</div>
+            </li>
+          </ul>
+          <p class="who">혼자 지하 2층에 차를 세웠습니다. 상황은 매번 다르게 시작합니다.</p>
         </div>
         <div class="opt">
           <label><input type="checkbox" id="snd" />경보음·효과음 켜기</label
@@ -143,6 +160,8 @@
     <script src="data/scenarios.js"></script>
     <script src="data/plan-hotel.js"></script>
     <script src="data/lodging.js"></script>
+    <script src="data/plan-parking.js"></script>
+    <script src="data/parking.js"></script>
     <script src="js/plan.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/geometry.js"></script>
@@ -162,6 +181,7 @@
     <script src="js/rigs/simple.js"></script>
     <script src="js/scenes/apartment.js"></script>
     <script src="js/scenes/lodging.js"></script>
+    <script src="js/scenes/parking.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>

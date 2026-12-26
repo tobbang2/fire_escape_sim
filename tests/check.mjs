@@ -10,10 +10,11 @@ const read = (f) => fs.readFileSync(path.join(SITE, f), "utf8");
 const w = { console, Math };
 w.window = w;
 vm.createContext(w);
-for (const f of [...fs.readdirSync(path.join(SITE, "data")).map((f) => "data/" + f), "js/plan.js"]) vm.runInContext(read(f), w, { filename: f });
+const html = read("index.html");
+// 화면과 같은 순서로 불러온다
+for (const f of [...[...html.matchAll(/<script src="(data\/[^"]+)"/g)].map((m) => m[1]), "js/plan.js"]) vm.runInContext(read(f), w, { filename: f });
 
 const bad = [];
-const html = read("index.html");
 for (const [, src] of html.matchAll(/<script src="([^"]+)"/g)) if (!fs.existsSync(path.join(SITE, src))) bad.push(`index.html: 없는 파일 ${src}`);
 for (const dir of ["data", "js", "js/engine", "js/rigs", "js/scenes"])
   for (const f of fs.readdirSync(path.join(SITE, dir))) if (f.endsWith(".js") && !html.includes(`"${dir}/${f}"`)) bad.push(`index.html에 빠진 파일: ${dir}/${f}`);
@@ -21,11 +22,12 @@ for (const dir of ["data", "js", "js/engine", "js/rigs", "js/scenes"])
 const acts = fs.readdirSync(path.join(SITE, "js/rigs")).map((f) => read("js/rigs/" + f)).join("\n");
 let steps = 0;
 for (const [name, T] of Object.entries(THEMES)) {
-  const plan = w.PLANS[T.plan], S = w[T.data];
-  if (!plan || !S) { bad.push(`${name}: 평면 또는 시나리오를 찾을 수 없음`); continue; }
-  for (const fac of T.facs) for (const m of w.Plan.check(plan, fac === "unknown" || fac === "first" ? "none" : fac)) bad.push(`${name}/${fac}: ${m}`);
+  const S = w[T.data];
+  if (!w.PLANS[T.plan] || !S) { bad.push(`${name}: 평면 또는 시나리오를 찾을 수 없음`); continue; }
+  for (const fac of T.facs) for (const m of w.Plan.check(w.PLANS[T.plan], fac === "unknown" || fac === "first" ? "none" : fac)) bad.push(`${name}/${fac}: ${m}`);
   for (const [v, loc] of Object.entries(T.variants)) for (const fac of T.facs) for (const list of T.build(S, v, fac, loc)) {
-    let at = T.start;
+    const alt = (T.alt || {})[v], plan = w.PLANS[alt ? alt.plan : T.plan]; // alt: 다른 평면을 쓰는 상황
+    let at = alt ? alt.start : T.start;
     const go = (to, where) => { if (!w.Plan.route(plan, fac === "unknown" || fac === "first" ? "none" : fac, at, to)) bad.push(`${name} ${v} ${where}: ${at}에서 ${to}(으)로 갈 수 없음`); };
     for (const s of list) {
       steps++;

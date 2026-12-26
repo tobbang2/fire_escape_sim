@@ -4,7 +4,7 @@
 - `rooms[]`: `id, name, box[x0,z0,x1,z1], floor`
 - `walls[]`: `id, axis("x"|"z"), at, from, to, shared, openings[]`
 - `openings[]`: `id, type, from, to, sill, head, swing, steel`. type은 `door, window, slide, slidewin, partition, elevator, room`
-- `stairs[]`: `box, steps, drop, land, door`
+- `stairs[]`: `box, steps, drop, land, door`. `drop`이 음수면 올라가는 계단
 - `lamps[]`: `[x, z, 종류]`. `emg`는 비상조명등
 - `furniture[]`: `type, box`. 모형은 `engine/furniture.js` 또는 장면 파일의 `furniture`
 - `decor[]`: 커튼, 액자, 표지

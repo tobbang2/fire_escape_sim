@@ -33,10 +33,10 @@ Object.assign(Engine.prototype, {
         q = [lx - x, ly - y, lz - z],
         r2 = q[0] ** 2 + q[1] ** 2 + q[2] ** 2,
         c = Math.max(0.12, (q[0] * n[0] + q[1] * n[1] + q[2] * n[2]) / Math.sqrt(r2)),
-        k = (((t === "round" ? 0.85 : t === "pendant" ? 0.6 : 0.42) * c) / (0.5 + r2 * 0.6)) * a;
+        k = (((t === "round" ? 0.85 : t === "tube" ? 1.5 : t === "pendant" ? 0.6 : 0.42) * c) / (0.5 + r2 * 0.6)) * a;
       l[0] += k;
-      l[1] += k * 0.82;
-      l[2] += k * 0.58;
+      l[1] += k * (t === "tube" ? 1.0 : 0.82);
+      l[2] += k * (t === "tube" ? 0.96 : 0.58);
     }
     return l;
   },
@@ -45,7 +45,8 @@ Object.assign(Engine.prototype, {
     const Q = this.scn.light,
       N = this.night;
     this.L = N ? { hemi: 0.62, sun: 0.9, fill: 0.16 } : { hemi: 2.0, sun: 2.3, fill: 0.38 };
-    this.hemi = new THREE.HemisphereLight(N ? 0xb9c8ee : 0xfff3e2, N ? 0x4a4458 : 0xb89a80, this.L.hemi);
+    Object.assign(this.L, Q.level); // 햇빛이 없는 장소
+    this.hemi = new THREE.HemisphereLight(...(Q.sky || (N ? [0xb9c8ee, 0x4a4458] : [0xfff3e2, 0xb89a80])), this.L.hemi);
     this.sun = new THREE.DirectionalLight(N ? 0x93a9e0 : 0xffb27a, this.L.sun);
     this.sun.position.set(...Q.sun);
     this.sun.target.position.set(...Q.target);
@@ -53,7 +54,7 @@ Object.assign(Engine.prototype, {
     this.sun.castShadow = true;
     const s = this.sun.shadow;
     s.mapSize.set(2048, 2048);
-    Object.assign(s.camera, { left: -11, right: 11, top: 6, bottom: -6, near: 4, far: 34 });
+    Object.assign(s.camera, { left: -11, right: 11, top: 6, bottom: -6, near: 4, far: 34, ...Q.shadow });
     s.bias = -0.0012;
     s.normalBias = 0.025;
     s.radius = 3;

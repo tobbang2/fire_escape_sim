@@ -371,6 +371,10 @@ Object.assign(Engine.prototype, {
         this.b.geo(Shape.ball(0.055), Shape.at(x, 1.56, z), 0xfff1d6, g(1.9));
       } else if (t === "spot" || t === "emg") {
         this.b.geo(Shape.tube(0.06, 0.06, 0.012, 22), Shape.at(x, 2.395, z), 0xfff1d6, g(1.7));
+      } else if (t === "tube") {
+        this.b.box(x - 0.7, 2.35, z - 0.09, x + 0.7, 2.4, z + 0.09, 0xdfe3e1, 0.01);
+        this.b.box(x - 0.66, 2.335, z - 0.035, x + 0.66, 2.355, z + 0.035, 0xf4fbff, 0.008, 1.7);
+        continue;
       } else this.b.box(x - 0.3, 2.375, z - 0.1, x + 0.3, 2.4, z + 0.1, 0xfff6e6, 0.006, g(1.5));
       if (!n) this.halo(x, t === "pendant" ? 1.52 : 2.34, z, t === "round" ? 0.95 : 0.5, 0xffd9a0, 0.2);
     }

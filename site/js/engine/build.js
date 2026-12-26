@@ -50,6 +50,7 @@ Object.assign(Engine.prototype, {
           tile: ["#d9dcd6", "#b6bcb6", 0.3],
           balcony: ["#c9c4b8", "#aea898", 0.35],
           stone: ["#c4beb4", "#a49d92", 0.6],
+          epoxy: ["#8d9893", "#7f8a85", 5.6],
         }[m.floor];
         g.fillStyle = base;
         g.fillRect(a - 2, b - 2, w + 4, h + 4);
@@ -334,10 +335,13 @@ Object.assign(Engine.prototype, {
       this.b.box(x0 + w * i, y - 0.3, z0, x0 + w * (i + 1), y, z1, 0xbdb6aa, 0.004);
       this.b.box(x0 + w * i, y, z0 + 0.12, x0 + w * i + 0.05, y + 0.006, z1 - 0.05, 0xe3b04a, 0.001);
     }
-    this.b.slab(land, -2.2, z0 - 0.12, x1, 2.5, z0, 0xe2dcd0, "s1");
-    this.b.slab(land, -2.2, z1, x1, door ? -0.02 : 2.5, z1 + 0.12, 0xe2dcd0, "s2");
-    this.b.slab(x1, -2.6, z0, x1 + 0.12, 2.5, z1, 0xd8d1c4, "s3");
-    this.b.slab(x0, 2.4, z0, x1, 2.5, z1, 0xf1ece2, "s4");
+    const top = 2.5 + Math.max(0, -drop); // drop이 음수면 올라가는 계단
+    this.b.slab(land, -2.2, z0 - 0.12, x1, top, z0, 0xe2dcd0, "s1");
+    this.b.slab(land, -2.2, z1, x1, door ? -0.02 : top, z1 + 0.12, 0xe2dcd0, "s2");
+    this.b.slab(x1, -2.6, z0, x1 + 0.12, top, z1, 0xd8d1c4, "s3");
+    this.b.slab(x0, top - 0.1, z0, x1, top, z1, 0xf1ece2, "s4");
+    if (drop < 0 && door) this.b.slab(land, 2.4, z1, x1, top, z1 + 0.12, 0xe2dcd0, "s6");
+    if (drop < 0) this.b.slab(x0 - 0.1, 2.4, z0, x0, top, z1, 0xe2dcd0, "s5");
     const L = Math.hypot(x1 - x0, drop);
     this.b.geo(
       Shape.tube(0.022, 0.022, L, 12),

@@ -262,7 +262,7 @@ input[type="checkbox"] {
 }
 #modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1.15fr;
   gap: 4px;
   background: var(--sand);
   border-radius: 25px;

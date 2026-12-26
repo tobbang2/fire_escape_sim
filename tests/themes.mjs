@@ -13,4 +13,11 @@ export const THEMES = {
     facs: ["none", "first"], // first: 입실 단계부터 시작
     build: (S, v) => Object.keys(S.PLACES).flatMap((spot) => [S.build(v, false, spot), S.build(v, true, spot)]),
   },
+  parking: {
+    plan: "parking", data: "PARKING", start: "start",
+    variants: { P1: "home", P2: "home", P3: "home", P4: "home" },
+    alt: { P4: { plan: "3bay", start: "start" } }, // 집 안에서 시작하는 상황
+    facs: ["none"],
+    build: (S, v) => [S.build(v)],
+  },
 };

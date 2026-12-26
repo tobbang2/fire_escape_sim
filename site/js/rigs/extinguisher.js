@@ -2,7 +2,8 @@
    act: { cam 카메라 [x,y,z, 보는x,y,z], at 표시 위치, tap(i) 누를 때, hold(k) 누르는 동안 0~1 } */
 {
   const { mat, add, ball, tube, round, PI, metal, lerp, V, line } = Rigs.tools;
-  Rigs.extinguisher = (eng) => {
+  // at: 소화기가 놓인 곳, fire: 불이 난 곳 [x, z], bin: 불붙은 휴지통을 둘지
+  Rigs.extinguisher = (eng, { at = [7.55, 2.84], fire: [fx, fz] = [4.3, 3.75], bin: hasBin = true } = {}) => {
     const g = new THREE.Group(),
       red = mat(0xcf2f22, { specular: 0x888888, shininess: 70 }),
       blk = mat(0x1d1e20);
@@ -66,7 +67,7 @@
       noz.rotation.x = lerp(0, 1.62, k);
     };
     setHose(0);
-    g.position.set(7.55, 0, 2.84);
+    g.position.set(at[0], 0, at[1]);
     eng.root.add(g);
     const bin = new THREE.Group();
     add(
@@ -88,13 +89,13 @@
         0.29 + (i % 2) * 0.03,
         Math.sin(i * 2) * 0.08,
       );
-    bin.position.set(4.3, 0, 3.75);
-    eng.root.add(bin);
-    const look = [4.3, 0.42, 3.75];
+    bin.position.set(fx, 0, fz);
+    if (hasBin) eng.root.add(bin);
+    const look = [fx, 0.42, fz];
     let sp = false;
     return {
       async grab() {
-        await eng.face([7.55, 0.4, 2.84], 350);
+        await eng.face([at[0], 0.4, at[1]], 350);
         eng.vm.attach(g);
         const p = g.position.clone(),
           q = g.quaternion.clone(),
@@ -107,7 +108,7 @@
       },
       acts: {
         pin: {
-          cam: [6.3, 1.5, 3.4, ...look],
+          cam: [fx + 2, 1.5, fz - 0.35, ...look],
           at: () => {
             const v = pin.getWorldPosition(V(0, 0, 0));
             return [v.x, v.y + 0.02, v.z];
@@ -125,7 +126,7 @@
           },
         },
         nozzle: {
-          cam: [6.1, 1.45, 3.4, ...look],
+          cam: [fx + 1.8, 1.45, fz - 0.35, ...look],
           at: () => {
             const v = noz.getWorldPosition(V(0, 0, 0));
             return [v.x, v.y, v.z];
@@ -133,15 +134,15 @@
           tap: () => eng.tween(700, setHose),
         },
         spray: {
-          cam: [5.9, 1.4, 3.45, ...look],
-          at: () => [4.3, 0.75, 3.75],
+          cam: [fx + 1.6, 1.4, fz - 0.3, ...look],
+          at: () => [fx, 0.75, fz],
           hold(k, dt, active) {
             sp = active && k < 1;
             up.rotation.x = active ? 0.05 : 0.2;
             const f = V(0, 0, 0);
             noz.getWorldPosition(f);
             if (sp) {
-              const d = V(4.3, 0.3, 3.75).sub(f).normalize(),
+              const d = V(fx, 0.3, fz).sub(f).normalize(),
                 a = Math.sin(eng.t * 4) * 0.22;
               eng.emit.spray = {
                 p: [f.x + d.x * 0.1, f.y + d.y * 0.1, f.z + d.z * 0.1],

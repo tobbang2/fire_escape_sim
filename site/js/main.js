@@ -6,7 +6,12 @@
      where: 위쪽 장소 표시 / who: 결과 화면의 조건 / past: 닫힌 문 너머라 발자국을 그리지 않는 곳
      captions: 밤으로 바뀔 때의 자막을 쓰는지 / extra: 결과 화면에 덧붙이는 칸 */
   const APT = { plan: window.PLANS["3bay"], scene: Scenes.apartment, past: (x) => eng.pos[0] < 11 && x > 11.3 },
-    HOTEL = { plan: window.PLANS.hotel, scene: Scenes.lodging, past: (x, z) => eng.pos[1] > 4.8 && z < 4.95 };
+    HOTEL = { plan: window.PLANS.hotel, scene: Scenes.lodging, past: (x, z) => eng.pos[1] > 4.8 && z < 4.95 },
+    LOT = {
+      plan: window.PLANS.parking,
+      scene: Scenes.parking,
+      past: (x, z) => (eng.pos[0] < 24.9 && x > 24.8) || (eng.pos[1] > 3.1 && z < 3.2),
+    };
   const fresh = (l) => {
     const left = l.filter((k) => !done.has(k));
     return rnd(left.length ? left : l);
@@ -75,6 +80,25 @@
       captions: true,
       extra: "rX",
     },
+    parking: {
+      S: window.PARKING,
+      view: (variant) => (variant === "P4" ? APT : LOT), // P4는 집 안에서 시작한다
+      panel: "setPark",
+      next: () => fresh(KEYS),
+      again: (key) => key,
+      make: (variant) => ({
+        key: variant,
+        loc: "stay",
+        fac: "none",
+        n: variant === "P4" ? S.FLOOR : "B2",
+        night: true,
+        dark: false,
+        steps: S.build(variant),
+      }),
+      where: () => (run.key === "P4" ? S.UI.whereHome : S.UI.where),
+      who: () => (run.key === "P4" ? S.UI.whoHome : S.UI.who),
+      ending: () => run.key,
+    },
   };
   let S = MODES.home.S,
     KEYS = Object.keys(S.SITUATION),
@@ -139,7 +163,38 @@
     s.append(p);
     return s;
   };
+  /* 지하주차장: 땅을 잘라 본 그림. 지하 2층에 불과 비상계단 */
+  function garage() {
+    const R = (x, y, w, h, k, r = 2, o = 1) =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${k}" opacity="${o}"/>`,
+      car = (x, y, k) =>
+        `<path d="M${x} ${y}v-8q1-3 5-3l5-7h15l6 7q6 0 6 4v7z" fill="${k}"/><circle cx="${x + 9}" cy="${y}" r="4" fill="#2b211f"/><circle cx="${x + 28}" cy="${y}" r="4" fill="#2b211f"/>`,
+      up = (x, y) =>
+        `<path d="M${x} ${y}h7v-8h7v-8h7v-8h7v-8h7" fill="none" stroke="#35c98a" stroke-width="3.500" stroke-linejoin="round"/>`,
+      tag = (x, y, k, t) =>
+        R(x, y, t.length * 8.4 + 14, 22, k, 11) +
+        `<text x="${x + 7 + t.length * 4.2}" y="${y + 15.4}" fill="#fff" text-anchor="middle" font-weight="800" font-size="12">${t}</text>`;
+    let s = `<defs><radialGradient id="gF"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".4" stop-color="#ff7a2a" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient></defs>`;
+    for (const [x, w, y] of [
+      [196, 62, 60],
+      [284, 66, 84],
+    ]) {
+      s += R(x, y, w, 100 + 60 - y + 10, "#f3dcc0", 3);
+      for (let j = 0; y + 10 + j * 13 < 158; j++)
+        for (let i = 0; i < 3; i++)
+          s += R(x + 7 + (i * (w - 10)) / 3, y + 8 + j * 13, 13, 7, (i * 5 + j * 3) % 4 ? "#a7727a" : "#ffcf7d", 1);
+    }
+    s += R(-300, 166, 700, 160, "#5a3446", 0) + R(-300, 162, 700, 7, "#8fae7d", 0);
+    for (const y of [176, 226]) s += R(196, y, 178, 44, "#e9e1d3", 3) + R(196, y + 40, 178, 4, "#8d9893", 1);
+    for (const y of [176, 226]) for (const x of [238, 330]) s += R(x, y, 6, 40, "#c9bfae", 0);
+    s += car(250, 212, "#8a9aa3") + car(291, 212, "#3f6f86") + car(291, 262, "#d9b36a");
+    s += up(200, 214) + up(200, 264) + up(337, 214) + up(337, 264);
+    s += `<circle cx="268" cy="250" r="34" fill="url(#gF)"/>` + car(248, 262, "#f4f2ec");
+    s += `<g fill="#5b4146"><circle cx="258" cy="238" r="7" opacity=".4"/><circle cx="276" cy="233" r="9" opacity=".3"/><circle cx="294" cy="235" r="8" opacity=".2"/></g><g transform="translate(268 250)"><path d="M-10 0C-14-8-6-11-6-20C0-16 1-11 3-8C5-11 4-14 4-16C11-9 13-3 9 0Z" fill="#e2401f"/><path d="M-5.500 0C-7-5-2-7-1.500-12C3-8 6-3 4 0Z" fill="#ffc94a"/></g>`;
+    return `<g transform="translate(0 -30)">${s + tag(126, 236, "#2b211f", "지하 2층")}</g>`;
+  }
   function tower() {
+    if (pick.mode === "parking") return void ($("tower").innerHTML = garage());
     const L = pick.mode === "lodging",
       home = L ? S.FLOOR : S.FLOOR[pick.floor].n,
       fire = L ? home - 2 : fireFloor(),
@@ -673,9 +728,20 @@
     }
     if (
       o.at &&
-      !["bath", "down", "facility", "hall", "stair", "kitchen", "farDoor", "nearStair", "nearDown", "farDown"].includes(
-        o.go,
-      )
+      ![
+        "bath",
+        "down",
+        "facility",
+        "hall",
+        "stair",
+        "kitchen",
+        "farDoor",
+        "farStair",
+        "stand",
+        "nearStair",
+        "nearDown",
+        "farDown",
+      ].includes(o.go)
     )
       await eng.face(o.at, 250);
     if (o.fx && o.fx !== "low") await FX[o.fx]();

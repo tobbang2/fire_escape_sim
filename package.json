@@ -3,7 +3,7 @@
   "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "화재 대피 체험 (아파트, 숙박시설) 모바일 웹 3D 시뮬레이터",
+  "description": "화재 대피 체험 (아파트, 숙박시설, 지하주차장) 모바일 웹 3D 시뮬레이터",
   "scripts": {
     "setup": "npm install && npx playwright install chromium",
     "serve": "node tests/serve.mjs",
