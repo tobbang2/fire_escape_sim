@@ -523,5 +523,17 @@ window.LODGING = (() => {
     "벽 고리가 단단한지, 창문이 활짝 열리는지 보기",
     "예약 앱에서 스프링클러 설치 여부 확인하기",
   ];
-  return { FLOOR, SITUATION, ENDING, PLACES, build, checklist, beds };
+  /* 첫 화면, 준비 화면, 결과 화면의 문구 */
+  const UI = {
+    title: "숙소에\n불이 났다면?",
+    sub: "가족 셋이 묵는 703호, 어디로 나가야 할까요?",
+    loading: "객실을 준비하고 있습니다",
+    before: "숙소 703호, 입실",
+    where: "숙소 703호, 화재경보",
+    who: "숙소 7층 703호 · 어른 2명, 아이 1명",
+    check: "숙소에 가면 확인할 것",
+    source:
+      "기준: 부산소방 「숙박업소 화재피난 표준행동요령(안)」, 한국소방산업기술원. 화면을 캡처해 여행 갈 때 보세요.",
+  };
+  return { UI, FLOOR, SITUATION, ENDING, PLACES, build, checklist, beds };
 })();

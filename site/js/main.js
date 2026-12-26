@@ -1,12 +1,82 @@
 /* 화면 흐름: 설정 → 체험 → 결과. 엔진(그리기)과 시나리오(내용)를 연결한다. */
 {
   const $ = (id) => document.getElementById(id);
+  /* 테마별 설정. 문구는 data 폴더의 UI에 있다.
+     view: 상황에 맞는 평면과 장면 / panel: 첫 화면의 고르기 칸 / next: 다음에 할 상황 / make: 체험 한 번의 조건
+     where: 위쪽 장소 표시 / who: 결과 화면의 조건 / past: 닫힌 문 너머라 발자국을 그리지 않는 곳
+     captions: 밤으로 바뀔 때의 자막을 쓰는지 / extra: 결과 화면에 덧붙이는 칸 */
+  const APT = { plan: window.PLANS["3bay"], scene: Scenes.apartment, past: (x) => eng.pos[0] < 11 && x > 11.3 },
+    HOTEL = { plan: window.PLANS.hotel, scene: Scenes.lodging, past: (x, z) => eng.pos[1] > 4.8 && z < 4.95 };
+  const fresh = (l) => {
+    const left = l.filter((k) => !done.has(k));
+    return rnd(left.length ? left : l);
+  };
   const MODES = {
-    home: { S: window.SCENARIOS, plan: window.PLANS["3bay"], scene: Scenes.apartment },
-    lodging: { S: window.LODGING, plan: window.PLANS.hotel, scene: Scenes.lodging },
+    home: {
+      S: window.SCENARIOS,
+      view: () => APT,
+      panel: "setHome",
+      next: (loc) => {
+        const k = fresh(loc === "home" ? ["S", "A", "B"] : ["C", "D"]);
+        return k === "D" ? dVar() : k;
+      },
+      again: (key) => {
+        pick.loc = "SAB".includes(key) ? "home" : pick.loc === "home" ? "below" : pick.loc;
+        return key === "D" ? dVar() : key;
+      },
+      make: (variant) => {
+        const loc = "SAB".includes(variant) ? "home" : pick.loc === "home" ? "below" : pick.loc;
+        return {
+          key: variant[0],
+          loc,
+          fac: pick.fac,
+          n: S.FLOOR[pick.floor].n,
+          night: true,
+          dark: false,
+          steps: S.build(variant, pick.fac, loc),
+        };
+      },
+      where: () => (run.loc === "home" ? `우리 집 ${run.n}층에서 불` : `우리 집 ${run.n}층, 불 ${fireFloor()}층`),
+      who: () =>
+        [
+          S.FLOOR[run.floor].name,
+          "피난시설 " + S.FACILITY[run.fac].name,
+          "불 " + { home: "우리 집", below: "아래층", above: "위층" }[run.loc],
+        ].join(" · "),
+      ending: () => {
+        const k = run.key,
+          f = run.fac === "unknown" ? "none" : run.fac,
+          inside = k === "B" || run.variant === "D2" || run.variant === "D3";
+        return k === "S" ? "fire" : k === "C" ? "wait" : inside ? f : "out";
+      },
+    },
+    lodging: {
+      S: window.LODGING,
+      view: () => HOTEL,
+      panel: "setStay",
+      next: () => fresh(KEYS),
+      again: (key) => key,
+      make: (variant, first) => {
+        const spot = rnd(["desk", "curtain", "bed"]);
+        return {
+          key: variant,
+          loc: "stay",
+          fac: "none",
+          n: S.FLOOR,
+          spot,
+          night: !first,
+          dark: !first,
+          steps: S.build(variant, first, spot),
+        };
+      },
+      where: () => (run.night ? S.UI.where : S.UI.before),
+      who: () => S.UI.who,
+      ending: () => run.key,
+      captions: true,
+      extra: "rX",
+    },
   };
   let S = MODES.home.S,
-    plan = MODES.home.plan,
     KEYS = Object.keys(S.SITUATION),
     ALL = Object.values(MODES).flatMap((m) => Object.keys(m.S.SITUATION));
   const pick = { mode: "home", loc: "home", floor: "mid", fac: "unknown" };
@@ -19,11 +89,10 @@
     feet = [],
     P = null;
   const setMode = (m) => {
-      pick.mode = m;
-      ({ S, plan } = MODES[m]);
-      KEYS = Object.keys(S.SITUATION);
-    },
-    stay = () => pick.mode === "lodging";
+    pick.mode = m;
+    S = MODES[m].S;
+    KEYS = Object.keys(S.SITUATION);
+  };
   try {
     const s = JSON.parse(localStorage.getItem("fire-sim") || "{}");
     done = new Set((s.done || []).filter((k) => ALL.includes(k)));
@@ -47,7 +116,6 @@
 
   /* ---- 설정 화면 ---- */
   const fireFloor = () => {
-    if (stay()) return null;
     const n = S.FLOOR[pick.floor].n;
     return pick.loc === "home" ? n : pick.loc === "below" ? Math.max(1, n - (n > 5 ? 5 : 2)) : Math.min(24, n + 4);
   };
@@ -72,9 +140,9 @@
     return s;
   };
   function tower() {
-    const L = stay(),
+    const L = pick.mode === "lodging",
       home = L ? S.FLOOR : S.FLOOR[pick.floor].n,
-      fire = fireFloor(),
+      fire = L ? home - 2 : fireFloor(),
       F = L ? 12 : 24,
       h = 9.6,
       x = 158,
@@ -114,7 +182,7 @@
       s += `<path d="M${x + 4} ${y(f) + 8}h${w - 8}" stroke="#e3c4a2" stroke-width="1.100"/>`;
     }
     const hy = y(home),
-      fy = y(L ? home - 2 : fire),
+      fy = y(fire),
       fx = x + 22;
     if (L) {
       s += `<rect x="${x + 12}" y="${y(F) - 34}" width="76" height="25" rx="4" fill="#4a2438"/><text x="${x + 50}" y="${y(F) - 16}" fill="#ffd98f" text-anchor="middle" font-weight="800" font-size="16" letter-spacing="2">HOTEL</text>`;
@@ -178,16 +246,14 @@
     run = P = null;
     Sound.alarm(false);
     show("setup");
-    const L = stay();
-    for (const m of ["home", "lodging"]) $("mode-" + m).setAttribute("aria-pressed", pick.mode === m);
-    $("setHome").hidden = L;
-    $("setStay").hidden = !L;
-    $("hT").textContent = L ? "숙소에\n불이 났다면?" : "우리 집에\n불이 났다면?";
-    $("hS").textContent = L
-      ? "가족 셋이 묵는 703호, 어디로 나가야 할까요?"
-      : "직접 판단하고, 피난기구까지 손으로 써 보세요";
+    for (const [m, M] of Object.entries(MODES)) {
+      $("mode-" + m).setAttribute("aria-pressed", pick.mode === m);
+      $(M.panel).hidden = pick.mode !== m;
+    }
+    $("hT").textContent = S.UI.title;
+    $("hS").textContent = S.UI.sub;
     tower();
-    if (L) return;
+    if (pick.mode !== "home") return;
     cards("locs", "loc", [
       ["home", "우리 집"],
       ["below", "아래층"],
@@ -201,9 +267,10 @@
     facs();
   }
   const hash = () => {
-    if (location.hash === "#lodging" || location.hash === "#home") setMode(location.hash.slice(1));
+    const m = location.hash.slice(1);
+    if (Object.hasOwn(MODES, m)) setMode(m);
   };
-  for (const m of ["home", "lodging"])
+  for (const m of Object.keys(MODES))
     $("mode-" + m).onclick = () => {
       setMode(m);
       try {
@@ -226,32 +293,22 @@
 
   /* ---- 체험 ---- */
   const dVar = () => (pick.loc === "above" ? "D1" : rnd(["D1", "D2", "D3"]));
-  function variantFor(loc) {
-    if (stay()) {
-      const l = KEYS.filter((k) => !done.has(k));
-      return rnd(l.length ? l : KEYS);
-    }
-    const c = loc === "home" ? ["S", "A", "B"] : ["C", "D"],
-      left = c.filter((k) => !done.has(k)),
-      k = rnd(left.length ? left : c);
-    return k === "D" ? dVar() : k;
-  }
   const fade = (on) => {
     $("fade").classList.toggle("on", on);
     return wait(eng && eng.still ? 60 : 280);
   };
   const loadScene = (night) => {
-    const M = MODES[run.mode];
+    const { plan, scene } = run.view;
     eng.ext = null;
-    eng.load(M.plan, { facility: run.fac, floor: run.n, scene: M.scene, night });
-    M.scene.env(eng, run.variant, run);
-    FX = M.scene.fx(eng, run);
-    eng.place(M.scene.start);
+    eng.load(plan, { facility: run.fac, floor: run.n, scene, night });
+    scene.env(eng, run.variant, run);
+    FX = scene.fx(eng, run);
+    eng.place(scene.start);
   };
   let FX = {};
-  async function start(variant = variantFor(pick.loc), first = false) {
+  async function start(variant = MODES[pick.mode].next(pick.loc), first = false) {
     const my = ++token,
-      L = stay();
+      M = MODES[pick.mode];
     show("play");
     busy = true;
     P = null;
@@ -259,7 +316,7 @@
     $("sheet").hidden = true;
     $("title").hidden = true;
     $("fade").classList.add("on");
-    $("say").textContent = L ? "객실을 준비하고 있습니다" : "집을 준비하고 있습니다";
+    $("say").textContent = S.UI.loading;
     $("step").textContent = "";
     $("dots").hidden = true;
     $("quiz").replaceChildren();
@@ -274,19 +331,14 @@
     if (my !== token) return;
     eng.resize();
     eng.still = $("calm").checked || matchMedia("(prefers-reduced-motion:reduce)").matches;
-    const key = L ? variant : variant[0];
     run = {
       mode: pick.mode,
       variant,
-      key,
-      loc: L ? "stay" : "SAB".includes(variant) ? "home" : pick.loc === "home" ? "below" : pick.loc,
-      fac: L ? "none" : pick.fac,
       floor: pick.floor,
-      n: L ? S.FLOOR : S.FLOOR[pick.floor].n,
-      spot: rnd(["desk", "curtain", "bed"]),
-      night: !L || !first,
+      view: M.view(variant),
       i: 0,
       log: [],
+      ...M.make(variant, first),
     };
     run.stand = (l) =>
       eng.people.forEach((p, i) => {
@@ -297,23 +349,16 @@
           p.rotation.set(0, c[2], 0);
         }
       });
-    run.steps = L ? S.build(variant, first, run.spot) : S.build(variant, run.fac, run.loc);
-    loadScene(L && run.night);
+    loadScene(run.dark);
     run.stand([]);
     eng.yaw = eng.lookYaw(run.steps[0].look);
     eng.pitch = -0.06;
-    $("where").textContent = L
-      ? run.night
-        ? "숙소 703호, 화재경보"
-        : "숙소 703호, 입실"
-      : run.loc === "home"
-        ? `우리 집 ${run.n}층에서 불`
-        : `우리 집 ${run.n}층, 불 ${fireFloor()}층`;
+    $("where").textContent = M.where();
     $("where").classList.toggle("calm", !run.night);
     Sound.alarm(run.night);
     loop();
     await wait(120);
-    if (L && run.night) await caption("밤 11시", "가족 모두 잠든 시간");
+    if (M.captions && run.night) await caption("밤 11시", "가족 모두 잠든 시간");
     await fade(false);
     if (my === token) step(my);
   }
@@ -336,10 +381,11 @@
     feet = [];
   }
   let footTex;
-  const past = (x, z) => (stay() ? eng.pos[1] > 4.8 && z < 4.95 : eng.pos[0] < 11 && x > 11.3); // 닫힌 현관문 너머에는 발자국을 그리지 않는다
+  const past = (x, z) => run.view.past(x, z); // 닫힌 문 너머에는 발자국을 그리지 않는다
   function footprints(opt) {
     if (!opt.go || opt.go === eng.at) return;
-    const N = plan.nav.nodes,
+    const { plan } = run.view,
+      N = plan.nav.nodes,
       path = Plan.route(plan, run.fac, eng.at, opt.go);
     let [x, z] = eng.pos,
       side = 1,
@@ -429,7 +475,7 @@
       if (my !== token) return;
       run.night = true;
       loadScene(true);
-      $("where").textContent = "숙소 703호, 화재경보";
+      $("where").textContent = MODES[run.mode].where();
       $("where").classList.remove("calm");
       eng.yaw = eng.lookYaw(s.look);
       await caption("그날 밤 11시", "가족 모두 잠든 시간");
@@ -438,7 +484,7 @@
       if (my !== token) return;
     }
     if ((!s.proc && !s.enter) || s.crew) run.stand(s.crew);
-    if (s.sleep) MODES[run.mode].scene.asleep(eng, true); // crew: 함께 있는 가족의 위치
+    if (s.sleep) run.view.scene.asleep(eng, true); // crew: 함께 있는 가족의 위치
     if (s.node && s.node !== eng.at) await eng.walk(s.node);
     if (my !== token) return;
     if (s.enter) await FX[s.enter]();
@@ -644,7 +690,7 @@
       im = $("sI");
     im.replaceChildren();
     if (o.img) {
-      const c = MODES[run.mode].scene.img[o.img]();
+      const c = run.view.scene.img[o.img]();
       c.setAttribute("role", "img");
       c.setAttribute("aria-label", "7층 피난안내도. 비상계단은 복도 양쪽 끝에 있고 703호에서는 오른쪽이 가깝다");
       im.append(c);
@@ -873,11 +919,8 @@
     show("result");
     scrollTo(0, 0);
     const k = run.key,
-      L = stay(),
-      f = run.fac === "unknown" ? "none" : run.fac,
-      inside = k === "B" || run.variant === "D2" || run.variant === "D3",
-      ek = L ? k : k === "S" ? "fire" : k === "C" ? "wait" : inside ? f : "out",
-      end = S.ENDING[ek],
+      M = MODES[run.mode],
+      end = S.ENDING[M.ending()],
       first = run.log.filter((l) => !l.tries).length,
       q = S.SITUATION[k];
     $("rT").textContent = end[0];
@@ -885,13 +928,7 @@
     $("rN").textContent = `${first}/${run.log.length}`;
     $("rK").textContent = q.name;
     $("rR").textContent = q.rule;
-    $("rC").textContent = L
-      ? "숙소 7층 703호 · 어른 2명, 아이 1명"
-      : [
-          S.FLOOR[run.floor].name,
-          "피난시설 " + S.FACILITY[run.fac].name,
-          "불 " + { home: "우리 집", below: "아래층", above: "위층" }[run.loc],
-        ].join(" · ");
+    $("rC").textContent = M.who();
     $("rL").replaceChildren(
       ...run.log.map((l) => {
         const li = el("li", l.tries ? "re" : "");
@@ -916,20 +953,14 @@
         b.type = "button";
         b.id = "sit-" + key;
         b.append(el("b", "", v.short), el("span", "", done.has(key) ? "체험함" : "해보기"));
-        b.onclick = () => {
-          if (L) return start(key);
-          pick.loc = "SAB".includes(key) ? "home" : pick.loc === "home" ? "below" : pick.loc;
-          start(key === "D" ? dVar() : key);
-        };
+        b.onclick = () => start(M.again(key));
         return b;
       }),
     );
     const nd = KEYS.filter((x) => done.has(x)).length;
-    $("hC").textContent = L ? "숙소에 가면 확인할 것" : "우리 집 피난시설 체크리스트";
-    $("rX").hidden = !L;
-    $("src").textContent = L
-      ? "기준: 부산소방 「숙박업소 화재피난 표준행동요령(안)」, 한국소방산업기술원. 화면을 캡처해 여행 갈 때 보세요."
-      : "기준: 관계부처 합동 「아파트 입주자 화재 피난행동요령」, 대한민국 정책브리핑. 화면을 캡처해 집에서 확인하세요.";
+    $("hC").textContent = S.UI.check;
+    $("rX").hidden = M.extra !== "rX";
+    $("src").textContent = S.UI.source;
     $("mT").textContent =
       nd === KEYS.length ? "모든 상황을 체험했습니다" : `다른 상황도 해보세요 (${nd}/${KEYS.length})`;
     run = null;
@@ -943,7 +974,6 @@
     setMode,
     start,
     tick,
-    plan,
     setup,
     get eng() {
       return eng;
